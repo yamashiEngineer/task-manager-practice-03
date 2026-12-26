@@ -3,6 +3,7 @@ package com.example.task.controller;
 import com.example.task.entity.Task;
 import com.example.task.service.TaskService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -11,8 +12,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 @Controller
@@ -22,9 +25,24 @@ public class TaskController {
 
     private final TaskService taskService;
 
+//    // 【基本】←発展のlistメソッドを使う際はコメントアウトする（@GetMapping付きのメソッドが複数あると問題）
+//    @GetMapping
+//    public String list(Model model) {
+//        model.addAttribute("tasks", taskService.findAll());
+//        return "tasks/list";
+//    }
+
+    // 【発展：絞込】
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("tasks", taskService.findAll());
+    public String list(
+            @RequestParam(required = false) String categoryName,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dueDate,
+            Model model) {
+
+        model.addAttribute("tasks", taskService.findAll(categoryName, dueDate));
+        model.addAttribute("categories", taskService.getCategories());
+        model.addAttribute("selectedCategoryName", categoryName);
+        model.addAttribute("selectedDueDate", dueDate);
         return "tasks/list";
     }
 
@@ -89,6 +107,7 @@ public class TaskController {
         return "redirect:/tasks";
     }
 
+    // このメソッドに対して、【発展】要素の追加記述は不要
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public String handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         return "redirect:/tasks";

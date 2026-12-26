@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,8 +20,16 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
 
+    // 【基本】
     public List<Task> findAll() {
         return taskRepository.findAllByOrderByDueDateAsc();
+    }
+    // 【発展：絞込】
+    public List<Task> findAll(String categoryName, LocalDate dueDate) {
+        if (categoryName == null && dueDate == null) {
+            return taskRepository.findAllByOrderByDueDateAsc();
+        }
+        return taskRepository.findByFilter(categoryName, dueDate);
     }
 
     public List<String> getCategories() {

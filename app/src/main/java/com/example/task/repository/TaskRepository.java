@@ -5,12 +5,19 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 
 // class ⇒ interfaceに変更しておく
 public interface TaskRepository extends JpaRepository<Task, Long> {
 
     List<Task> findAllByOrderByDueDateAsc();
+
+    // 【発展：絞込】
+    @Query("SELECT e FROM Task e WHERE (:categoryName IS NULL OR :categoryName = ''  OR e.categoryName = :categoryName) AND (:dueDate IS NULL OR e.dueDate = :dueDate)ORDER BY e.dueDate ASC")
+    List<Task> findByFilter(
+            @Param("categoryName") String categoryName,
+            @Param("dueDate") LocalDate dueDate);
 
     // 新規登録用（同一のタスク名・タスク種別（文字列）を持つデータがDB上に存在するか判定）
     // メソッドの引数（titleとcategoryName）の値が、:titleと:categoryNameに渡される

@@ -13,6 +13,43 @@
         <a th:href="@{/tasks/new}" class="btn btn-primary">+ 新規登録</a>
     </div>
 
+    <form th:action="@{/tasks}" method="get" class="filter-box">
+        <div class="filter-item">
+<!--            【基本】start-->
+<!--            <label for="categoryName">タスク種別</label>-->
+<!--            <select id="categoryName" th:field="*{categoryName}" class="form-select" required>-->
+<!--                <option value="">選択してください</option>-->
+<!--                <option value="開発">開発</option>-->
+<!--                <option value="デザイン">デザイン</option>-->
+<!--                <option value="資料作成">資料作成</option>-->
+<!--                <option value="障害対応">障害対応</option>-->
+<!--            </select>-->
+<!--            【基本】end-->
+<!--            【発展】start-->
+            <label for="categoryName">タスク種別</label>
+            <select id="categoryName" name="categoryName">
+                <option value="">すべて</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat}"
+                        th:text="${cat}"
+                        th:selected="${selectedCategoryName != null and selectedCategoryName == cat}">
+                </option>
+            </select>
+<!--            【発展】end-->
+        </div>
+
+        <div class="filter-item">
+            <label for="dueDate">完了予定日</label>
+            <input type="date" id="dueDate" name="dueDate"
+                   th:value="${selectedDueDate != null ? #temporals.format(selectedDueDate, 'yyyy-MM-dd') : ''}">
+        </div>
+
+        <div>
+            <button type="submit" class="btn btn-primary">検索</button>
+            <a th:href="@{/tasks}" class="btn">クリア</a>
+        </div>
+    </form>
+
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
